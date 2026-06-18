@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Caesar Cipher</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#020617);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 0 25px rgba(0,255,255,0.15);
+}
+
+.title{
+    text-align:center;
+    font-size:2rem;
+    font-weight:bold;
+    color:#38bdf8;
+    margin-bottom:20px;
+}
+
+.subtitle{
+    text-align:center;
+    color:#94a3b8;
+    margin-bottom:25px;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    margin-bottom:8px;
+    color:#38bdf8;
+}
+
+textarea,
+input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#1e293b;
+    color:white;
+    font-size:16px;
+}
+
+textarea{
+    height:120px;
+    resize:none;
+}
+
+.counter{
+    margin-top:5px;
+    color:#94a3b8;
+    font-size:14px;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;
+    margin-top:20px;
+}
+
+button{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+.encrypt{
+    background:#22c55e;
+    color:white;
+}
+
+.decrypt{
+    background:#3b82f6;
+    color:white;
+}
+
+.copy{
+    background:#f59e0b;
+    color:white;
+}
+
+.clear{
+    background:#ef4444;
+    color:white;
+}
+
+.random{
+    background:#8b5cf6;
+    color:white;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 0 15px rgba(255,255,255,0.2);
+}
+
+.output{
+    margin-top:20px;
+}
+
+.history{
+    margin-top:25px;
+}
+
+.history-box{
+    background:#111827;
+    padding:15px;
+    border-radius:10px;
+    max-height:150px;
+    overflow-y:auto;
+}
+
+.status{
+    margin-top:15px;
+    text-align:center;
+    color:#22c55e;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="title">🔐 Cyber Caesar Cipher</div>
+
+<div class="subtitle">
+Encrypt and Decrypt Messages Securely
+</div>
+
+<label>Message</label>
+
+<textarea id="message"
+oninput="updateCounter()"></textarea>
+
+<div class="counter">
+Characters: <span id="count">0</span>
+</div>
+
+<label>Shift Value</label>
+<input type="number" id="shift" value="3">
+
+<div class="buttons">
+
+<button class="encrypt"
+onclick="encryptText()">
+Encrypt
+</button>
+
+<button class="decrypt"
+onclick="decryptText()">
+Decrypt
+</button>
+
+<button class="copy"
+onclick="copyOutput()">
+Copy Output
+</button>
+
+<button class="clear"
+onclick="clearAll()">
+Clear
+</button>
+
+<button class="random"
+onclick="randomShift()">
+Random Shift
+</button>
+
+</div>
+
+<div class="output">
+
+<label>Output</label>
+
+<textarea id="output" readonly></textarea>
+
+</div>
+
+<div class="history">
+
+<label>History</label>
+
+<div class="history-box" id="history">
+No activity yet...
+</div>
+
+</div>
+
+<div class="status" id="status">
+Ready
+</div>
+
+</div>
+
+<script>
+
+function caesarCipher(text, shift){
+
+let result='';
+
+for(let char of text){
+
+if(char.match(/[a-z]/i)){
+
+let code=char.charCodeAt(0);
+
+let base=(code>=65 && code<=90)?65:97;
+
+result+=String.fromCharCode(
+((code-base+shift+26)%26)+base
+);
+
+}
+else{
+result+=char;
+}
+
+}
+
+return result;
+}
+
+function encryptText(){
+
+let text=document.getElementById("message").value;
+let shift=parseInt(document.getElementById("shift").value);
+
+let encrypted=caesarCipher(text,shift);
+
+document.getElementById("output").value=encrypted;
+
+addHistory("Encrypted: "+encrypted);
+
+setStatus("Message Encrypted");
+}
+
+function decryptText(){
+
+let text=document.getElementById("message").value;
+let shift=parseInt(document.getElementById("shift").value);
+
+let decrypted=caesarCipher(text,-shift);
+
+document.getElementById("output").value=decrypted;
+
+addHistory("Decrypted: "+decrypted);
+
+setStatus("Message Decrypted");
+}
+
+function copyOutput(){
+
+let output=document.getElementById("output");
+
+output.select();
+
+navigator.clipboard.writeText(output.value);
+
+setStatus("Output Copied");
+}
+
+function clearAll(){
+
+document.getElementById("message").value="";
+document.getElementById("output").value="";
+document.getElementById("count").innerText="0";
+
+setStatus("Cleared");
+}
+
+function randomShift(){
+
+let value=Math.floor(Math.random()*25)+1;
+
+document.getElementById("shift").value=value;
+
+setStatus("Random Shift Generated");
+}
+
+function updateCounter(){
+
+let count=document.getElementById("message").value.length;
+
+document.getElementById("count").innerText=count;
+}
+
+function addHistory(text){
+
+let history=document.getElementById("history");
+
+let time=new Date().toLocaleTimeString();
+
+history.innerHTML=
+"<div>["+time+"] "+text+"</div>"+history.innerHTML;
+}
+
+function setStatus(text){
+
+document.getElementById("status").innerText=text;
+}
+
+</script>
+
+</body>
+</html>
